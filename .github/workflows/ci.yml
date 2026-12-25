@@ -36,4 +36,4 @@ jobs:
         run: npm run build
 
       - name: Check Bundle Budgets
-        run: node scripts/check-bundle.mjs
+        run: npm run check-bundle
