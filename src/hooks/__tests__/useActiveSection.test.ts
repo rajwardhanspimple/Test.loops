@@ -4,7 +4,7 @@ import { useActiveSection } from '../useActiveSection';
 
 interface MockObserverRecord {
   callback: IntersectionObserverCallback;
-  options?: IntersectionObserverInit;
+  options: IntersectionObserverInit | undefined;
   observed: Element[];
   disconnect: ReturnType<typeof vi.fn>;
 }
