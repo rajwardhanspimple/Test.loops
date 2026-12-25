@@ -65,6 +65,15 @@
   font-weight: 600;
 }
 
+.product-subnav__link--upcoming {
+  color: var(--color-fg-muted);
+  cursor: default;
+}
+
+.product-subnav__link--upcoming:hover {
+  color: var(--color-fg-muted);
+}
+
 .product-subnav__cta {
   flex-shrink: 0;
   font-size: var(--text-label-sm);

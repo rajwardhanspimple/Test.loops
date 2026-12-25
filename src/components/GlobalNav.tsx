@@ -1,8 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BRAND_META, NAV_CTA, NAV_ITEMS } from '../data/productSpecs';
+import { useActiveSection } from '../hooks/useActiveSection';
 import './GlobalNav.css';
 
 const DESKTOP_BREAKPOINT_PX = 768;
+
+const LIVE_SECTION_IDS = NAV_ITEMS.filter(
+  (item) => item.availability === 'live',
+).map((item) => item.id);
 
 const FOCUSABLE_SELECTOR = [
   'a[href]',
@@ -13,18 +18,46 @@ const FOCUSABLE_SELECTOR = [
   '[tabindex]:not([tabindex="-1"])',
 ].join(', ');
 
-export function GlobalNav() {
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const [activeId, setActiveId] = useState<string>('overview');
+export interface GlobalNavProps {
+  readonly isDrawerOpen?: boolean;
+  readonly onDrawerOpenChange?: (isOpen: boolean) => void;
+}
+
+export function GlobalNav({
+  isDrawerOpen: controlledDrawerOpen,
+  onDrawerOpenChange,
+}: GlobalNavProps = {}) {
+  const [internalDrawerOpen, setInternalDrawerOpen] = useState(false);
+  const isControlled = controlledDrawerOpen !== undefined;
+  const isDrawerOpen = isControlled ? controlledDrawerOpen : internalDrawerOpen;
+
+  const { activeId, setActiveId } = useActiveSection({
+    sectionIds: LIVE_SECTION_IDS,
+    defaultId: 'overview',
+  });
+
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
   const shouldRestoreFocusRef = useRef(false);
 
-  const closeDrawer = useCallback((restoreFocus: boolean) => {
-    shouldRestoreFocusRef.current = restoreFocus;
-    setIsDrawerOpen(false);
-  }, []);
+  const setDrawerOpen = useCallback(
+    (nextOpen: boolean) => {
+      if (!isControlled) {
+        setInternalDrawerOpen(nextOpen);
+      }
+      onDrawerOpenChange?.(nextOpen);
+    },
+    [isControlled, onDrawerOpenChange],
+  );
+
+  const closeDrawer = useCallback(
+    (restoreFocus: boolean) => {
+      shouldRestoreFocusRef.current = restoreFocus;
+      setDrawerOpen(false);
+    },
+    [setDrawerOpen],
+  );
 
   // Restore focus to menu button when drawer closes via Escape, close button, or backdrop
   useEffect(() => {
@@ -136,11 +169,11 @@ export function GlobalNav() {
 
   return (
     <>
-      <a className="skip-link" href="#main-content">
+      <a className="skip-link" href="#main-content" inert={isDrawerOpen}>
         Skip to main content
       </a>
 
-      <header className="global-nav">
+      <header className="global-nav" inert={isDrawerOpen}>
         <div className="container global-nav__inner">
           <a
             className="global-nav__brand"
@@ -154,6 +187,20 @@ export function GlobalNav() {
 
           <nav aria-label="Primary Navigation" className="global-nav__links">
             {NAV_ITEMS.map((item) => {
+              if (item.availability !== 'live') {
+                return (
+                  <span
+                    key={item.id}
+                    className="global-nav__link global-nav__link--upcoming"
+                    aria-disabled="true"
+                    title={`${item.label} — Coming soon`}
+                  >
+                    <span>{item.label}</span>
+                    <span className="sr-only"> (coming soon)</span>
+                  </span>
+                );
+              }
+
               const isActive = activeId === item.id;
               return (
                 <a
@@ -176,15 +223,26 @@ export function GlobalNav() {
           </nav>
 
           <div className="global-nav__actions">
-            <a
-              className="btn-primary btn-primary--compact"
-              href={NAV_CTA.href}
-              onClick={() => {
-                setActiveId('configure');
-              }}
-            >
-              {NAV_CTA.label}
-            </a>
+            {NAV_CTA.availability === 'live' ? (
+              <a
+                className="btn-primary btn-primary--compact"
+                href={NAV_CTA.href}
+                onClick={() => {
+                  setActiveId('configure');
+                }}
+              >
+                {NAV_CTA.label}
+              </a>
+            ) : (
+              <span
+                className="btn-primary btn-primary--compact btn-primary--upcoming"
+                aria-disabled="true"
+                title={`${NAV_CTA.label} — Coming soon`}
+              >
+                {NAV_CTA.label}
+                <span className="sr-only"> (coming soon)</span>
+              </span>
+            )}
 
             <button
               ref={menuButtonRef}
@@ -199,7 +257,7 @@ export function GlobalNav() {
                 if (isDrawerOpen) {
                   closeDrawer(true);
                 } else {
-                  setIsDrawerOpen(true);
+                  setDrawerOpen(true);
                 }
               }}
             >
@@ -222,88 +280,119 @@ export function GlobalNav() {
         </div>
       </header>
 
-      {isDrawerOpen && (
-        <>
-          <div
-            className="mobile-drawer-backdrop"
-            aria-hidden="true"
+      <div
+        className={
+          isDrawerOpen
+            ? 'mobile-drawer-backdrop mobile-drawer-backdrop--open'
+            : 'mobile-drawer-backdrop'
+        }
+        data-state={isDrawerOpen ? 'open' : 'closed'}
+        aria-hidden="true"
+        inert={!isDrawerOpen}
+        onClick={() => {
+          if (isDrawerOpen) {
+            closeDrawer(true);
+          }
+        }}
+      />
+      <div
+        ref={drawerRef}
+        id="mobile-nav-drawer"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Mobile navigation"
+        aria-hidden={!isDrawerOpen}
+        inert={!isDrawerOpen}
+        data-state={isDrawerOpen ? 'open' : 'closed'}
+        className={
+          isDrawerOpen ? 'mobile-drawer mobile-drawer--open' : 'mobile-drawer'
+        }
+      >
+        <div className="mobile-drawer__header">
+          <span className="mobile-drawer__brand">{BRAND_META.name}</span>
+          <button
+            ref={closeButtonRef}
+            type="button"
+            className="mobile-drawer__close"
+            aria-label="Close navigation menu"
             onClick={() => {
               closeDrawer(true);
             }}
-          />
-          <div
-            ref={drawerRef}
-            id="mobile-nav-drawer"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Mobile navigation"
-            className="mobile-drawer"
           >
-            <div className="mobile-drawer__header">
-              <span className="mobile-drawer__brand">{BRAND_META.name}</span>
-              <button
-                ref={closeButtonRef}
-                type="button"
-                className="mobile-drawer__close"
-                aria-label="Close navigation menu"
-                onClick={() => {
-                  closeDrawer(true);
-                }}
-              >
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 20 20"
-                  fill="none"
-                  aria-hidden="true"
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 20 20"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M5 5L15 15M15 5L5 15"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+              />
+            </svg>
+          </button>
+        </div>
+
+        <nav aria-label="Mobile Navigation" className="mobile-drawer__nav">
+          {NAV_ITEMS.map((item) => {
+            if (item.availability !== 'live') {
+              return (
+                <span
+                  key={item.id}
+                  className="mobile-drawer__link mobile-drawer__link--upcoming"
+                  aria-disabled="true"
                 >
-                  <path
-                    d="M5 5L15 15M15 5L5 15"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              </button>
-            </div>
+                  <span>{item.label}</span>
+                  <span className="mobile-drawer__badge">Soon</span>
+                </span>
+              );
+            }
 
-            <nav aria-label="Mobile Navigation" className="mobile-drawer__nav">
-              {NAV_ITEMS.map((item) => {
-                const isActive = activeId === item.id;
-                return (
-                  <a
-                    key={item.id}
-                    href={item.href}
-                    aria-current={isActive ? 'page' : undefined}
-                    className={
-                      isActive
-                        ? 'mobile-drawer__link mobile-drawer__link--active'
-                        : 'mobile-drawer__link'
-                    }
-                    onClick={() => {
-                      handleNavClick(item.id, true);
-                    }}
-                  >
-                    {item.label}
-                  </a>
-                );
-              })}
-            </nav>
-
-            <div className="mobile-drawer__footer">
+            const isActive = activeId === item.id;
+            return (
               <a
-                className="btn-primary btn-primary--lg mobile-drawer__cta"
-                href={NAV_CTA.href}
+                key={item.id}
+                href={item.href}
+                aria-current={isActive ? 'page' : undefined}
+                className={
+                  isActive
+                    ? 'mobile-drawer__link mobile-drawer__link--active'
+                    : 'mobile-drawer__link'
+                }
                 onClick={() => {
-                  handleNavClick('configure', true);
+                  handleNavClick(item.id, true);
                 }}
               >
-                {NAV_CTA.label}
+                {item.label}
               </a>
-            </div>
-          </div>
-        </>
-      )}
+            );
+          })}
+        </nav>
+
+        <div className="mobile-drawer__footer">
+          {NAV_CTA.availability === 'live' ? (
+            <a
+              className="btn-primary btn-primary--lg mobile-drawer__cta"
+              href={NAV_CTA.href}
+              onClick={() => {
+                handleNavClick('configure', true);
+              }}
+            >
+              {NAV_CTA.label}
+            </a>
+          ) : (
+            <span
+              className="btn-primary btn-primary--lg btn-primary--upcoming mobile-drawer__cta"
+              aria-disabled="true"
+            >
+              {NAV_CTA.label} — Soon
+            </span>
+          )}
+        </div>
+      </div>
     </>
   );
 }

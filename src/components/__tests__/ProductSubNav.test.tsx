@@ -18,8 +18,16 @@ describe('ProductSubNav', () => {
 
     const nav = screen.getByRole('navigation', { name: 'Product chapters' });
     for (const item of NAV_ITEMS) {
-      const link = within(nav).getByRole('link', { name: item.label });
-      expect(link).toHaveAttribute('href', item.href);
+      if (item.availability === 'live') {
+        const link = within(nav).getByRole('link', { name: item.label });
+        expect(link).toHaveAttribute('href', item.href);
+      } else {
+        expect(
+          within(nav).queryByRole('link', { name: item.label }),
+        ).not.toBeInTheDocument();
+        const upcoming = within(nav).getByText(item.label);
+        expect(upcoming.closest('[aria-disabled="true"]')).not.toBeNull();
+      }
     }
 
     const overviewLink = within(nav).getByRole('link', { name: 'Overview' });

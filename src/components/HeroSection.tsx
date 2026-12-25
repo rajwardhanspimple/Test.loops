@@ -165,16 +165,35 @@ export function HeroSection() {
           <p className="hero__subheadline">{HERO_SPEC.subheadline}</p>
 
           <div className="hero__actions">
-            <a
-              className="btn-primary btn-primary--lg"
-              href={HERO_SPEC.primaryCta.href}
-            >
-              {HERO_SPEC.primaryCta.label}
-            </a>
-            <a className="link-accent" href={HERO_SPEC.secondaryCta.href}>
-              <span>{HERO_SPEC.secondaryCta.label}</span>
-              <span aria-hidden="true">&rsaquo;</span>
-            </a>
+            {HERO_SPEC.primaryCta.availability === 'live' ? (
+              <a
+                className="btn-primary btn-primary--lg"
+                href={HERO_SPEC.primaryCta.href}
+              >
+                {HERO_SPEC.primaryCta.label}
+              </a>
+            ) : (
+              <span
+                className="btn-primary btn-primary--lg btn-primary--upcoming"
+                aria-disabled="true"
+              >
+                {HERO_SPEC.primaryCta.label}
+              </span>
+            )}
+            {HERO_SPEC.secondaryCta.availability === 'live' ? (
+              <a className="link-accent" href={HERO_SPEC.secondaryCta.href}>
+                <span>{HERO_SPEC.secondaryCta.label}</span>
+                <span aria-hidden="true">&rsaquo;</span>
+              </a>
+            ) : (
+              <span
+                className="link-accent link-accent--upcoming"
+                aria-disabled="true"
+              >
+                <span>{HERO_SPEC.secondaryCta.label}</span>
+                <span className="hero__soon-badge">Soon</span>
+              </span>
+            )}
           </div>
         </div>
 

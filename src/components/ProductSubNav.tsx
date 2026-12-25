@@ -2,7 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { NAV_CTA, NAV_ITEMS, PRODUCT_TITLE } from '../data/productSpecs';
 import './ProductSubNav.css';
 
-export function ProductSubNav() {
+export interface ProductSubNavProps {
+  readonly inert?: boolean;
+}
+
+export function ProductSubNav({ inert = false }: ProductSubNavProps = {}) {
   const [activeId, setActiveId] = useState<string>(
     NAV_ITEMS[0]?.id ?? 'overview',
   );
@@ -99,7 +103,11 @@ export function ProductSubNav() {
   }, []);
 
   return (
-    <div className="product-subnav" data-testid="product-subnav">
+    <div
+      className="product-subnav"
+      data-testid="product-subnav"
+      inert={inert}
+    >
       <div className="container product-subnav__inner">
         <a
           className="product-subnav__title"
@@ -113,6 +121,20 @@ export function ProductSubNav() {
 
         <nav aria-label="Product chapters" className="product-subnav__links">
           {NAV_ITEMS.map((item) => {
+            if (item.availability !== 'live') {
+              return (
+                <span
+                  key={item.id}
+                  className="product-subnav__link product-subnav__link--upcoming"
+                  aria-disabled="true"
+                  title={`${item.label} — Coming soon`}
+                >
+                  <span>{item.label}</span>
+                  <span className="sr-only"> (coming soon)</span>
+                </span>
+              );
+            }
+
             const isActive = activeId === item.id;
             return (
               <a
@@ -134,15 +156,26 @@ export function ProductSubNav() {
           })}
         </nav>
 
-        <a
-          className="btn-primary btn-primary--compact product-subnav__cta"
-          href={NAV_CTA.href}
-          onClick={() => {
-            setActiveId('configure');
-          }}
-        >
-          {NAV_CTA.label}
-        </a>
+        {NAV_CTA.availability === 'live' ? (
+          <a
+            className="btn-primary btn-primary--compact product-subnav__cta"
+            href={NAV_CTA.href}
+            onClick={() => {
+              setActiveId('configure');
+            }}
+          >
+            {NAV_CTA.label}
+          </a>
+        ) : (
+          <span
+            className="btn-primary btn-primary--compact btn-primary--upcoming product-subnav__cta"
+            aria-disabled="true"
+            title={`${NAV_CTA.label} — Coming soon`}
+          >
+            {NAV_CTA.label}
+            <span className="sr-only"> (coming soon)</span>
+          </span>
+        )}
       </div>
 
       <div className="product-subnav__progress-track" aria-hidden="true">
