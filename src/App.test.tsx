@@ -91,12 +91,14 @@ describe('App editorial shell', () => {
 
     const skipLink = container.querySelector<HTMLAnchorElement>('.skip-link');
     const header = screen.getByRole('banner');
+    const subnav = screen.getByTestId('product-subnav');
     const main = screen.getByRole('main');
     const footer = screen.getByRole('contentinfo');
 
     expect(skipLink).not.toBeNull();
     expect(skipLink).not.toHaveAttribute('inert');
     expect(header).not.toHaveAttribute('inert');
+    expect(subnav).not.toHaveAttribute('inert');
     expect(main).not.toHaveAttribute('inert');
     expect(footer).not.toHaveAttribute('inert');
 
@@ -107,6 +109,7 @@ describe('App editorial shell', () => {
 
     expect(skipLink).toHaveAttribute('inert');
     expect(header).toHaveAttribute('inert');
+    expect(subnav).toHaveAttribute('inert');
     expect(main).toHaveAttribute('inert');
     expect(footer).toHaveAttribute('inert');
 
@@ -114,11 +117,13 @@ describe('App editorial shell', () => {
 
     expect(skipLink).not.toHaveAttribute('inert');
     expect(header).not.toHaveAttribute('inert');
+    expect(subnav).not.toHaveAttribute('inert');
     expect(main).not.toHaveAttribute('inert');
     expect(footer).not.toHaveAttribute('inert');
 
     // Re-open and dismiss via desktop resize
     await user.click(menuButton);
+    expect(subnav).toHaveAttribute('inert');
     expect(main).toHaveAttribute('inert');
     expect(footer).toHaveAttribute('inert');
 
@@ -129,6 +134,7 @@ describe('App editorial shell', () => {
 
     expect(skipLink).not.toHaveAttribute('inert');
     expect(header).not.toHaveAttribute('inert');
+    expect(subnav).not.toHaveAttribute('inert');
     expect(main).not.toHaveAttribute('inert');
     expect(footer).not.toHaveAttribute('inert');
   });
