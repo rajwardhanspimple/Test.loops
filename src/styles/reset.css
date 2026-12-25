@@ -67,5 +67,5 @@ svg {
 }
 
 [id] {
-  scroll-margin-top: calc(var(--nav-height) + var(--space-4));
+  scroll-margin-top: calc(var(--nav-height) + var(--subnav-height) + var(--space-4));
 }
