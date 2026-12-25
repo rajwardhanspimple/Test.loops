@@ -17,10 +17,24 @@ describe('FooterSection', () => {
       ).toBeVisible();
 
       for (const link of column.links) {
-        const anchor = screen.getByRole('link', { name: link.label });
-        expect(anchor).toHaveAttribute('href', link.href);
+        if (link.availability === 'live') {
+          const anchor = screen.getByRole('link', { name: link.label });
+          expect(anchor).toHaveAttribute('href', link.href);
+        } else {
+          expect(
+            screen.queryByRole('link', { name: link.label }),
+          ).not.toBeInTheDocument();
+          const upcomingItem = screen.getByText(link.label);
+          expect(upcomingItem).toBeVisible();
+          expect(
+            upcomingItem.closest('[aria-disabled="true"]'),
+          ).not.toBeNull();
+        }
       }
     }
+
+    const listItemsWithIds = footer.querySelectorAll('li[id]');
+    expect(listItemsWithIds).toHaveLength(0);
   });
 
   it('displays explicit independent concept-showcase attribution and copyright', () => {

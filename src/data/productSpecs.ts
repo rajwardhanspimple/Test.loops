@@ -1,13 +1,28 @@
-export interface NavItem {
-  readonly id: string;
-  readonly label: string;
-  readonly href: `#${string}`;
-}
+export type ChapterAvailability = 'live' | 'upcoming';
 
-export interface ActionLink {
-  readonly label: string;
-  readonly href: `#${string}`;
-}
+export type NavItem =
+  | {
+      readonly id: string;
+      readonly label: string;
+      readonly availability: 'live';
+      readonly href: `#${string}`;
+    }
+  | {
+      readonly id: string;
+      readonly label: string;
+      readonly availability: 'upcoming';
+    };
+
+export type ActionLink =
+  | {
+      readonly label: string;
+      readonly availability: 'live';
+      readonly href: `#${string}`;
+    }
+  | {
+      readonly label: string;
+      readonly availability: 'upcoming';
+    };
 
 export interface HeroSpec {
   readonly id: string;
@@ -21,11 +36,16 @@ export interface HeroSpec {
   readonly frameDescription: string;
 }
 
-export interface FooterLink {
-  readonly label: string;
-  readonly href: `#${string}`;
-  readonly anchorId?: string;
-}
+export type FooterLink =
+  | {
+      readonly label: string;
+      readonly availability: 'live';
+      readonly href: `#${string}`;
+    }
+  | {
+      readonly label: string;
+      readonly availability: 'upcoming';
+    };
 
 export interface FooterColumn {
   readonly id: string;
@@ -49,17 +69,17 @@ export const BRAND_META: BrandMeta = {
 };
 
 export const NAV_ITEMS: readonly NavItem[] = [
-  { id: 'overview', label: 'Overview', href: '#overview' },
-  { id: 'craft', label: 'Craft', href: '#craft' },
-  { id: 'silicon', label: 'Silicon', href: '#silicon' },
-  { id: 'display', label: 'Display', href: '#display' },
-  { id: 'compare', label: 'Compare', href: '#compare' },
-  { id: 'configure', label: 'Configure', href: '#configure' },
+  { id: 'overview', label: 'Overview', availability: 'live', href: '#overview' },
+  { id: 'craft', label: 'Craft', availability: 'live', href: '#craft' },
+  { id: 'silicon', label: 'Silicon', availability: 'upcoming' },
+  { id: 'display', label: 'Display', availability: 'upcoming' },
+  { id: 'compare', label: 'Compare', availability: 'upcoming' },
+  { id: 'configure', label: 'Configure', availability: 'upcoming' },
 ];
 
 export const NAV_CTA: ActionLink = {
   label: 'Configure',
-  href: '#configure',
+  availability: 'upcoming',
 };
 
 export const HERO_SPEC: HeroSpec = {
@@ -70,11 +90,12 @@ export const HERO_SPEC: HeroSpec = {
     'Precision-milled aluminum and custom silicon engineered for effortless speed.',
   primaryCta: {
     label: 'Explore architecture',
+    availability: 'live',
     href: '#craft',
   },
   secondaryCta: {
     label: 'Compare models',
-    href: '#compare',
+    availability: 'upcoming',
   },
   frameId: 'craft',
   frameTitle: 'Apple Co. Flagship Monolith Hardware Silhouette',
@@ -87,40 +108,40 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
     id: 'products',
     title: 'Products',
     links: [
-      { label: 'Flagship Studio', href: '#overview' },
-      { label: 'Pro Display', href: '#display', anchorId: 'display' },
-      { label: 'Workstation', href: '#craft' },
-      { label: 'Accessories', href: '#configure', anchorId: 'configure' },
+      { label: 'Flagship Studio', availability: 'live', href: '#overview' },
+      { label: 'Pro Display', availability: 'upcoming' },
+      { label: 'Workstation', availability: 'live', href: '#craft' },
+      { label: 'Accessories', availability: 'upcoming' },
     ],
   },
   {
     id: 'architecture',
     title: 'Architecture',
     links: [
-      { label: 'Custom Silicon', href: '#silicon', anchorId: 'silicon' },
-      { label: 'Thermal Design', href: '#craft' },
-      { label: 'Unified Memory', href: '#silicon' },
-      { label: 'Acoustic Craft', href: '#craft' },
+      { label: 'Custom Silicon', availability: 'upcoming' },
+      { label: 'Thermal Design', availability: 'live', href: '#craft' },
+      { label: 'Unified Memory', availability: 'upcoming' },
+      { label: 'Acoustic Craft', availability: 'live', href: '#craft' },
     ],
   },
   {
     id: 'values',
     title: 'Values',
     links: [
-      { label: 'Accessibility', href: '#overview' },
-      { label: 'Environment', href: '#craft' },
-      { label: 'Privacy', href: '#overview' },
-      { label: 'Supply Chain', href: '#compare', anchorId: 'compare' },
+      { label: 'Accessibility', availability: 'live', href: '#overview' },
+      { label: 'Environment', availability: 'live', href: '#craft' },
+      { label: 'Privacy', availability: 'live', href: '#overview' },
+      { label: 'Supply Chain', availability: 'upcoming' },
     ],
   },
   {
     id: 'about',
     title: 'About',
     links: [
-      { label: 'Newsroom', href: '#overview' },
-      { label: 'Leadership', href: '#overview' },
-      { label: 'Careers', href: '#overview' },
-      { label: 'Contact', href: '#configure' },
+      { label: 'Newsroom', availability: 'live', href: '#overview' },
+      { label: 'Leadership', availability: 'live', href: '#overview' },
+      { label: 'Careers', availability: 'live', href: '#overview' },
+      { label: 'Contact', availability: 'upcoming' },
     ],
   },
 ];

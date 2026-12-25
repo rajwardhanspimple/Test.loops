@@ -68,6 +68,21 @@
   padding: 0.75rem 1.75rem;
 }
 
+.btn-primary--upcoming {
+  background-color: var(--color-bg-subtle);
+  color: var(--color-fg-muted);
+  border: 1px solid var(--color-border);
+  cursor: default;
+}
+
+.btn-primary--upcoming:hover {
+  background-color: var(--color-bg-subtle);
+}
+
+.btn-primary--upcoming:active {
+  transform: none;
+}
+
 .link-accent {
   display: inline-flex;
   align-items: center;
@@ -82,4 +97,14 @@
 .link-accent:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+.link-accent--upcoming {
+  gap: var(--space-2);
+  color: var(--color-fg-muted);
+  cursor: default;
+}
+
+.link-accent--upcoming:hover {
+  text-decoration: none;
 }

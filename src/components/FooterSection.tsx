@@ -1,9 +1,13 @@
 import { BRAND_META, FOOTER_COLUMNS } from '../data/productSpecs';
 import './FooterSection.css';
 
-export function FooterSection() {
+export interface FooterSectionProps {
+  readonly inert?: boolean;
+}
+
+export function FooterSection({ inert = false }: FooterSectionProps) {
   return (
-    <footer className="site-footer">
+    <footer className="site-footer" inert={inert}>
       <div className="container site-footer__inner">
         <div className="site-footer__grid">
           {FOOTER_COLUMNS.map((column) => (
@@ -11,10 +15,20 @@ export function FooterSection() {
               <h2 className="site-footer__heading">{column.title}</h2>
               <ul className="site-footer__list">
                 {column.links.map((link) => (
-                  <li key={link.label} id={link.anchorId}>
-                    <a className="site-footer__link" href={link.href}>
-                      {link.label}
-                    </a>
+                  <li key={link.label}>
+                    {link.availability === 'live' ? (
+                      <a className="site-footer__link" href={link.href}>
+                        {link.label}
+                      </a>
+                    ) : (
+                      <span
+                        className="site-footer__link site-footer__link--upcoming"
+                        aria-disabled="true"
+                      >
+                        <span>{link.label}</span>
+                        <span className="site-footer__badge">Soon</span>
+                      </span>
+                    )}
                   </li>
                 ))}
               </ul>
